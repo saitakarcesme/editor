@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Editor — Ibrahim Sait</title>
+    <link rel="icon" href="data:," />
+    <link rel="canonical" href="https://ibrahimsait.blog/editor" />
+    <meta
+      name="description"
+      content="Write and run Python, JavaScript, TypeScript, Lua and SQL in your browser."
+    />
+    <meta
+      property="og:image"
+      content="https://ibrahimsait.blog/social/projects/editor.png"
+    />
+    <link rel="stylesheet" href="/assets/editor/style.css" />
+    <script defer src="/assets/editor/app.js"></script>
+  </head>
+  <body>
+    <canvas aria-hidden="true"></canvas>
+    <main>
+      <header>
+        <h1>
+          <svg viewBox="0 0 24 24"><path d="m3 5 7 7-7 7m10 0h8" /></svg>Editor
+        </h1>
+        <a href="/projects">Projects ↗</a>
+        <label
+          ><select aria-label="Language">
+            <option>Python</option>
+            <option>JavaScript</option>
+            <option>TypeScript</option>
+            <option>Lua</option>
+            <option>SQL</option></select
+          ><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg
+        ></label>
+      </header>
+      <section>
+        <nav><strong id="file"></strong></nav>
+        <div id="code"></div>
+        <footer>
+          <span id="position"></span
+          ><button id="run"><i></i><b>Run</b><kbd>⌘ ↵</kbd></button>
+        </footer>
+      </section>
+      <section>
+        <nav>
+          <button id="output">Output</button><button id="input">Input</button
+          ><span id="status" role="status"></span>
+        </nav>
+        <textarea
+          id="io"
+          aria-label="Output"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+        ></textarea>
+      </section>
+    </main>
+    <template>
+      <div class="tools">
+        <span role="status"></span>
+        <button title="Copy" aria-label="Copy">
+          <svg viewBox="0 0 24 24">
+            <rect x="8" y="8" width="13" height="13" rx="2" />
+            <path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1" />
+          </svg>
+        </button>
+        <button title="Paste" aria-label="Paste">
+          <svg viewBox="0 0 24 24">
+            <rect x="8" y="2" width="8" height="5" rx="2" />
+            <path
+              d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0-2-2V6a2 2 0 0 0-2-2h-2M9 12h6m-6 4h4"
+            />
+          </svg>
+        </button>
+      </div>
+    </template>
+  </body>
+</html>

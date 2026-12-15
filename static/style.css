@@ -1,0 +1,255 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --line: #262626;
+  --mono: Menlo, Consolas, monospace;
+}
+body {
+  margin: 0;
+  background: #030303;
+  color: #eee;
+  font: 14px system-ui;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+main {
+  position: relative;
+  max-width: 1220px;
+  margin: auto;
+  height: 100dvh;
+  padding: 14px clamp(10px, 3vw, 34px) 20px;
+  display: grid;
+  grid-template-rows: 48px repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+header,
+nav,
+footer,
+h1,
+.tools,
+button {
+  display: flex;
+  align-items: center;
+}
+h1 {
+  font-size: 21px;
+  letter-spacing: -0.7px;
+  gap: 10px;
+  margin: 0 auto 0 3px;
+}
+svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+h1 svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2;
+}
+a,
+button,
+select {
+  font: inherit;
+  color: #aaa;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+a {
+  margin-right: 24px;
+  font-size: 13px;
+}
+label {
+  position: relative;
+}
+label svg {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  pointer-events: none;
+}
+select {
+  appearance: none;
+  padding: 8px 36px 8px 13px;
+  background: #101010;
+  color: white;
+  border: 1px solid #333;
+  border-radius: 8px;
+  width: 144px;
+}
+section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #303030;
+  border-radius: 13px;
+  background: #0c0c0ced;
+  overflow: hidden;
+}
+section:focus-within {
+  border-color: #505050;
+}
+nav {
+  height: 45px;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--line);
+  gap: 20px;
+  flex-shrink: 0;
+}
+strong,
+nav > button {
+  padding: 0;
+  height: 100%;
+  font-weight: 500;
+  font-size: 13px;
+  border-bottom: 2px solid transparent;
+}
+strong {
+  display: flex;
+  align-items: center;
+  font-family: var(--mono);
+}
+nav > button[aria-pressed="true"] {
+  color: white;
+  border-color: white;
+}
+.tools {
+  margin-left: auto;
+  gap: 3px;
+}
+.tools button {
+  padding: 7px;
+  border-radius: 6px;
+}
+.tools button:hover {
+  background: #242424;
+}
+button:hover,
+a:hover {
+  color: white;
+}
+span {
+  font: 12px var(--mono);
+  color: #909090;
+}
+footer {
+  justify-content: space-between;
+  padding: 6px 14px 12px 20px;
+}
+#run {
+  background: #fafafa;
+  color: #111;
+  gap: 9px;
+  padding: 9px 14px;
+  border-radius: 7px;
+}
+#run:hover {
+  background: #ddd;
+}
+i {
+  border: 6px solid transparent;
+  border-left: 10px solid black;
+  border-right: 0;
+}
+.busy i {
+  border: 0;
+  background: black;
+  width: 10px;
+  height: 10px;
+}
+kbd {
+  font: 12px var(--mono);
+  color: #666;
+  margin-left: 4px;
+}
+#code,
+#io {
+  flex: 1;
+  min-height: 0;
+}
+#code .cm-editor {
+  height: 100%;
+  background: transparent;
+  outline: 0;
+}
+#code .cm-scroller,
+#io {
+  font: 16px/1.6 var(--mono);
+}
+#code .cm-content {
+  padding: 12px 0;
+  caret-color: white;
+}
+#code .cm-line {
+  padding: 0 16px 0 10px;
+}
+#code .cm-gutters {
+  background: transparent;
+  border: 0;
+  color: #777;
+}
+#code .cm-lineNumbers .cm-gutterElement {
+  min-width: 42px;
+  padding-right: 6px;
+  font-size: 12px;
+  line-height: 25.6px;
+}
+#code .cm-activeLine,
+#code .cm-activeLineGutter {
+  background: #ffffff07;
+  color: #fff;
+}
+#code .cm-cursor {
+  border-color: white;
+}
+#code .cm-selectionBackground,
+#code .cm-content ::selection,
+textarea::selection {
+  background: #484848;
+}
+#io {
+  background: transparent;
+  resize: none;
+  outline: none;
+  border: none;
+  color: #eee;
+  padding: 13px 20px;
+}
+@media (max-width: 600px) {
+  main {
+    gap: 9px;
+    padding-block: 6px 10px;
+  }
+  a {
+    margin-right: 14px;
+  }
+  nav {
+    gap: 12px;
+    padding: 0 8px 0 13px;
+  }
+  kbd,
+  .tools span:not(:empty) ~ button {
+    display: none;
+  }
+  #position,
+  #status {
+    font-size: 10px;
+  }
+  select {
+    width: 125px;
+  }
+  #io {
+    padding: 12px;
+  }
+}
