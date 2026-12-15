@@ -78,20 +78,65 @@ function panel(next) {
     tab === "input" ? "One line per value · " + languages[lang][2] : "";
   status.textContent = tab === "output" ? draft.status : "";
 }
+let reply = null,
+  prefix = "";
 io.oninput = () => {
+  if (reply && !io.value.startsWith(prefix)) {
+    io.value = draft.output;
+    io.setSelectionRange(io.value.length, io.value.length);
+    return;
+  }
   draft[tab] = io.value;
   save();
+};
+function submit() {
+  if (!reply) return;
+  const answer = io.value.slice(prefix.length);
+  const send = reply;
+  reply = null;
+  draft.output = io.value = prefix + answer + "\n";
+  io.readOnly = true;
+  io.placeholder = "";
+  status.textContent = draft.status = "Running…";
+  io.scrollTop = io.scrollHeight;
+  send(answer);
+}
+io.onkeydown = (e) => {
+  if (reply && e.key === "Enter" && !e.isComposing) {
+    e.preventDefault();
+    submit();
+  }
+};
+io.onbeforeinput = (e) => {
+  if (!reply || e.isComposing) return;
+  if (e.inputType === "insertLineBreak" || e.inputType === "insertParagraph") {
+    e.preventDefault();
+    submit();
+    return;
+  }
+  if (
+    io.selectionStart < prefix.length ||
+    (e.inputType === "deleteContentBackward" &&
+      io.selectionStart === prefix.length &&
+      io.selectionEnd === prefix.length)
+  )
+    e.preventDefault();
 };
 $("#input").onclick = () => {
   panel("input");
   io.focus();
 };
-$("#output").onclick = () => panel("output");
+$("#output").onclick = () => {
+  if (reply) io.focus();
+  else panel("output");
+};
 function start() {
   if (cancel) {
     cancel();
     return;
   }
+  io.readOnly = true;
+  $("#input").disabled = true;
   draft.status = "Running…";
   draft.output = "";
   panel("output");
@@ -107,10 +152,30 @@ function start() {
       selector.disabled = false;
       run.classList.remove("busy");
       run.querySelector("b").textContent = "Run";
-      draft.output = result;
+      reply = null;
+      io.readOnly = false;
+      $("#input").disabled = false;
+      draft.output +=
+        (failed && draft.output && !draft.output.endsWith("\n") ? "\n" : "") +
+        result;
       draft.status = failed ? "Stopped" : "Done";
-      if (tab === "output") panel("output");
+      if (tab === "output") {
+        panel("output");
+        io.scrollTop = io.scrollHeight;
+      }
       save();
+    },
+    (prompt, send) => {
+      prefix = draft.output + prompt;
+      draft.output = prefix;
+      reply = send;
+      draft.status = "Enter ↵";
+      panel("output");
+      io.readOnly = false;
+      io.placeholder = "Type here and press Enter";
+      io.focus();
+      io.setSelectionRange(prefix.length, prefix.length);
+      io.scrollTop = io.scrollHeight;
     },
   );
 }
@@ -185,7 +250,11 @@ function openLanguage(name) {
     view.state.doc.lineAt(draft.cursor).number +
     "   Col " +
     (draft.cursor - view.state.doc.lineAt(draft.cursor).from + 1);
-  panel(draft.tab);
+  const batch =
+    lang === "SQL" || lang === "JavaScript" || lang === "TypeScript";
+  $("#input").hidden = !batch;
+  if (["Running…", "Enter ↵"].includes(draft.status)) draft.status = "";
+  panel(batch ? draft.tab : "output");
 }
 selector.onchange = () => {
   save();
@@ -223,8 +292,15 @@ for (const [i, nav] of document.querySelectorAll("nav").entries()) {
       const text = await navigator.clipboard.readText();
       if (!text) return;
       if (i) {
+        if (io.readOnly) return;
         io.focus();
-        io.setRangeText(text, io.selectionStart, io.selectionEnd, "end");
+        const floor = reply ? prefix.length : 0;
+        io.setRangeText(
+          text,
+          Math.max(floor, io.selectionStart),
+          Math.max(floor, io.selectionEnd),
+          "end",
+        );
         io.oninput();
       } else {
         view.dispatch(view.state.replaceSelection(text));

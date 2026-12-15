@@ -1,16 +1,32 @@
-self.onmessage = async ({ data: { lang, code, stdin, files } }) => {
+self.onmessage = async ({ data: { lang, code, stdin, files, buffer } }) => {
   const lines = stdin ? stdin.replace(/\r/g, "").split("\n") : [];
-  const read = () => lines.shift();
-  const chunks = [];
-  let size = 0;
+  let pending = "",
+    size = 0;
+  const send = postMessage.bind(self);
+  function append(text) {
+    if ((size += text.length) > 100000) throw Error("Output limit reached");
+    pending += text;
+  }
+  function read(prompt = "") {
+    if (!buffer)
+      throw Error(
+        "Interactive input requires an isolated browser context. Open /editor in a new tab.",
+      );
+    append(String(prompt));
+    const flag = new Int32Array(buffer, 0, 1);
+    Atomics.store(flag, 0, 0);
+    send({ prompt: pending });
+    pending = "";
+    Atomics.wait(flag, 0, 0);
+    const length = Atomics.load(flag, 0) - 1;
+    return new TextDecoder().decode(new Uint8Array(buffer, 4, length).slice());
+  }
   function write(...parts) {
     const line = parts
       .map((x) => (typeof x === "object" ? JSON.stringify(x) : String(x)))
       .join(" ");
-    if ((size += line.length + 1) > 100000) throw Error("Output limit reached");
-    chunks.push(line);
+    append(line + "\n");
   }
-  const send = postMessage.bind(self);
   try {
     if (lang === "Python") {
       self.fetch = async (url) => {
@@ -29,9 +45,19 @@ self.onmessage = async ({ data: { lang, code, stdin, files } }) => {
         indexURL: "https://runtime.invalid/",
         stdout: write,
         stderr: write,
-        stdin: read,
+        stdin: () => read(),
       });
+      const decoder = new TextDecoder();
+      const stream = {
+        write(bytes) {
+          append(decoder.decode(bytes, { stream: true }));
+          return bytes.length;
+        },
+      };
+      py.setStdout(stream);
+      py.setStderr(stream);
       await py.runPythonAsync(code);
+      py.runPython("import sys; sys.stdout.flush(); sys.stderr.flush()");
     } else if (lang === "SQL") {
       const SQL = await initSqlJs({ wasmBinary: files["sql-wasm.wasm"] });
       const db = new SQL.Database();
@@ -43,7 +69,7 @@ self.onmessage = async ({ data: { lang, code, stdin, files } }) => {
         for (const row of values)
           write(row.map((x) => x ?? "NULL").join("  |  "));
       }
-    } else if (lang === "Lua") runLua(code, read, write);
+    } else if (lang === "Lua") runLua(code, read, write, append);
     else {
       const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
       const run = new AsyncFunction(
@@ -62,14 +88,14 @@ self.onmessage = async ({ data: { lang, code, stdin, files } }) => {
         stdin,
       );
     }
-    send({ output: chunks.join("\n") });
+    send({ output: pending.replace(/\n$/, "") });
   } catch (err) {
     const message = String(err).replace(
       /  File "\/lib\/python[^]*?(?=  File "<exec>")/,
       "",
     );
     send({
-      output: [...chunks, message].join("\n").slice(0, 110000),
+      output: (pending + message).slice(-110000),
       error: true,
     });
   }

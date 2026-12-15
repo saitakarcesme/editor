@@ -1,13 +1,24 @@
 // Opaque origin. The frame gets runtime bytes, never access to the parent DOM.
-const bridge = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:; connect-src 'none'">
+const bridge = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob: data:; connect-src 'none'">
 <script>
 onmessage=({data,ports:[port]})=>{
  if(!port)return
- const url=URL.createObjectURL(new Blob([data.source],{type:'text/javascript'}))
+ // WebKit blocks blob:null workers under COEP. A data worker retains an opaque origin.
+ const safari=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg/.test(navigator.userAgent)
+ const url=safari?'data:text/javascript;charset=utf-8,'+encodeURIComponent(data.source):URL.createObjectURL(new Blob([data.source],{type:'text/javascript'}))
  const worker=new Worker(url)
+ const buffer=typeof SharedArrayBuffer==='function'?new SharedArrayBuffer(1048580):null
+ port.onmessage=({data})=>{
+   const bytes=new TextEncoder().encode(data)
+   if(bytes.length>buffer.byteLength-4){port.postMessage({error:true,output:'Input too long'});return}
+   new Uint8Array(buffer,4).set(bytes)
+   const flag=new Int32Array(buffer,0,1)
+   Atomics.store(flag,0,bytes.length+1)
+   Atomics.notify(flag,0)
+ }
  worker.onmessage=e=>port.postMessage(e.data)
  worker.onerror=e=>port.postMessage({error:true,output:e.message||'Runtime error'})
- worker.postMessage(data.job)
+ worker.postMessage({...data.job,buffer})
 }
 <\/script>`;
 const assets = {
@@ -22,10 +33,11 @@ const assets = {
   TypeScript: ["ts.js"],
   JavaScript: [],
 };
-export function execute(lang, code, stdin, done) {
+export function execute(lang, code, stdin, done, onInput) {
   const control = new AbortController();
   const frame = document.createElement("iframe");
   frame.hidden = true;
+  frame.allow = "cross-origin-isolated *";
   frame.sandbox = "allow-scripts";
   const { port1, port2 } = new MessageChannel();
   let timeout;
@@ -38,7 +50,30 @@ export function execute(lang, code, stdin, done) {
     port2.close();
     done(String(output).slice(0, 110000), !!error);
   }
+  let waiting = false,
+    remaining = 30000,
+    since;
+  function resume() {
+    since = performance.now();
+    timeout = setTimeout(
+      () => finish("Time limit reached (30 s).", true),
+      remaining,
+    );
+  }
   port1.onmessage = ({ data }) => {
+    if (waiting || control.signal.aborted) return;
+    if (typeof data?.prompt === "string") {
+      waiting = true;
+      clearTimeout(timeout);
+      remaining = Math.max(0, remaining - (performance.now() - since));
+      onInput(data.prompt.slice(0, 100000), (answer) => {
+        if (!waiting || control.signal.aborted) return;
+        waiting = false;
+        resume();
+        port1.postMessage(answer);
+      });
+      return;
+    }
     if (typeof data?.output === "string") finish(data.output, data.error);
   };
   timeout = setTimeout(
@@ -66,10 +101,7 @@ export function execute(lang, code, stdin, done) {
         [port2],
       );
       clearTimeout(timeout);
-      timeout = setTimeout(
-        () => finish("Time limit reached (30 s).", true),
-        30000,
-      );
+      resume();
     };
     frame.srcdoc = bridge;
     document.body.append(frame);

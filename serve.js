@@ -18,6 +18,8 @@ http
       const data = await readFile("dist/" + file);
       res
         .writeHead(200, {
+          "Cross-Origin-Opener-Policy": "same-origin",
+          "Cross-Origin-Embedder-Policy": "require-corp",
           "Content-Type":
             mime[file.split(".").pop()] || "application/octet-stream",
         })

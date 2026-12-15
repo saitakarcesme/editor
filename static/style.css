@@ -269,3 +269,7 @@ textarea::selection {
     padding-block: 1px;
   }
 }
+
+#input[hidden] {
+  display: none;
+}

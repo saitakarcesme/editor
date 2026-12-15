@@ -76,9 +76,20 @@ SELECT n, n * n AS square FROM numbers;`,
       assert.equal(layout.fonts.length, 1);
       assert.match(layout.fonts[0], /^16px\/400\/normal\//);
     }
-    await page.click("#input");
-    await page.fill("#io", "8");
+    if (lang === "SQL") {
+      await page.click("#input");
+      await page.fill("#io", "8");
+    }
     await page.click("#run");
+    if (lang !== "SQL") {
+      await page.waitForFunction(
+        () => document.querySelector("#status").textContent === "Enter ↵",
+        null,
+        { timeout: 15000 },
+      );
+      await page.keyboard.type("8");
+      await page.keyboard.press("Enter");
+    }
     await page.waitForFunction(
       () => !document.querySelector("select").disabled,
       null,
@@ -94,6 +105,38 @@ SELECT n, n * n AS square FROM numbers;`,
       await page.screenshot({ path: "screenshots/" + lang + ".png" });
   }
   assert.ok(results.every(Boolean));
+  await page.selectOption("select", "Python");
+  await page.locator(".cm-content").click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.insertText(
+    'name=input("Adın? ")\nprint("Selam",name)\nn=int(input("Not: "))\nprint(n+1)',
+  );
+  const waitForInput = () =>
+    page.waitForFunction(
+      () => document.querySelector("#status").textContent === "Enter ↵",
+    );
+  await page.click("#run");
+  await waitForInput();
+  await page.keyboard.press("Backspace");
+  assert.equal(await page.inputValue("#io"), "Adın? ");
+  await page.keyboard.insertText("Çağrı");
+  await page.keyboard.press("Enter");
+  await waitForInput();
+  assert.equal(await page.inputValue("#io"), "Adın? Çağrı\nSelam Çağrı\nNot: ");
+  await page.keyboard.type("9");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => !document.querySelector("select").disabled);
+  assert.equal(
+    await page.inputValue("#io"),
+    "Adın? Çağrı\nSelam Çağrı\nNot: 9\n10",
+  );
+  await page.click("#run");
+  await waitForInput();
+  await page.click("#run");
+  assert.equal(await page.innerText("#status"), "Stopped");
+  console.log(
+    "Repeated prompts, Turkish text, protected output and Stop passed",
+  );
 } finally {
   await browser.close();
 }
