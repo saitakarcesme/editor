@@ -37,9 +37,9 @@ const languages = {
   SQL: ["query.sql", sql({ dialect: SQLite }), "SELECT * FROM stdin"],
 };
 const colors = HighlightStyle.define([
-  { tag: tags.keyword, color: "#fff", fontWeight: "bold" },
-  { tag: tags.comment, color: "#919191", fontStyle: "italic" },
-  { tag: [tags.string, tags.number], color: "#ccc" },
+  { tag: tags.keyword, color: "#c5b3fa" },
+  { tag: tags.comment, color: "#999" },
+  { tag: [tags.string, tags.number], color: "#addbc6" },
   { tag: tags.operator, color: "#aaa" },
 ]);
 const selector = $("select"),

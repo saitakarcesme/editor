@@ -22,25 +22,17 @@ main {
   max-width: 1220px;
   margin: auto;
   height: 100dvh;
-  padding: 14px clamp(10px, 3vw, 34px) 20px;
+  padding: clamp(8px, 2vw, 18px);
   display: grid;
-  grid-template-rows: 48px repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-rows: minmax(0, 3fr) minmax(0, 1fr);
+  gap: 10px;
 }
-header,
 nav,
 footer,
-h1,
 .tools,
 button {
   display: flex;
   align-items: center;
-}
-h1 {
-  font-size: 21px;
-  letter-spacing: -0.7px;
-  gap: 10px;
-  margin: 0 auto 0 3px;
 }
 svg {
   width: 17px;
@@ -50,11 +42,6 @@ svg {
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-h1 svg {
-  width: 24px;
-  height: 24px;
-  stroke-width: 2;
 }
 a,
 button,
@@ -67,7 +54,7 @@ select {
   cursor: pointer;
 }
 a {
-  margin-right: 24px;
+  white-space: nowrap;
   font-size: 13px;
 }
 label {
@@ -76,17 +63,19 @@ label {
 label svg {
   position: absolute;
   right: 10px;
-  top: 10px;
+  top: 50%;
+  transform: translateY(-50%);
   pointer-events: none;
 }
 select {
   appearance: none;
-  padding: 8px 36px 8px 13px;
+  padding: 3px 25px 3px 8px;
   background: #101010;
   color: white;
   border: 1px solid #333;
   border-radius: 8px;
-  width: 144px;
+  width: 124px;
+  height: 30px;
 }
 section {
   min-width: 0;
@@ -101,10 +90,10 @@ section:focus-within {
   border-color: #505050;
 }
 nav {
-  height: 45px;
+  height: 39px;
   padding: 0 12px 0 20px;
   border-bottom: 1px solid var(--line);
-  gap: 20px;
+  gap: 14px;
   flex-shrink: 0;
 }
 strong,
@@ -139,13 +128,15 @@ button:hover,
 a:hover {
   color: white;
 }
-span {
+#position,
+#status,
+.tools span {
   font: 12px var(--mono);
   color: #909090;
 }
 footer {
   justify-content: space-between;
-  padding: 6px 14px 12px 20px;
+  padding: 3px 12px 9px 16px;
 }
 #run {
   background: #fafafa;
@@ -185,10 +176,14 @@ kbd {
 }
 #code .cm-scroller,
 #io {
-  font: 16px/1.6 var(--mono);
+  font: normal 400 16px/1.6 var(--mono);
+  font-variant-ligatures: none;
+}
+#code .cm-line span {
+  font: inherit;
 }
 #code .cm-content {
-  padding: 12px 0;
+  padding: 7px 0;
   caret-color: white;
 }
 #code .cm-line {
@@ -224,15 +219,15 @@ textarea::selection {
   outline: none;
   border: none;
   color: #eee;
-  padding: 13px 20px;
+  padding: 8px 16px;
 }
 @media (max-width: 600px) {
   main {
     gap: 9px;
     padding-block: 6px 10px;
   }
-  a {
-    margin-right: 14px;
+  #file {
+    display: none;
   }
   nav {
     gap: 12px;
@@ -250,6 +245,27 @@ textarea::selection {
     width: 125px;
   }
   #io {
-    padding: 12px;
+    padding: 6px 12px;
+  }
+}
+
+@media (max-width: 395px) {
+  nav a span {
+    display: none;
+  }
+  nav a {
+    font-size: 19px;
+  }
+}
+@media (max-height: 480px) {
+  main {
+    padding-block: 4px;
+    gap: 5px;
+  }
+  nav {
+    height: 32px;
+  }
+  #io {
+    padding-block: 1px;
   }
 }

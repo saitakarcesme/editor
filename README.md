@@ -2,7 +2,7 @@
 
 [Open Editor](https://ibrahimsait.blog/editor) · [Screenshots and usage](https://ibrahimsait.blog/projects/editor)
 
-A monochrome practice editor with two equal panes. CodeMirror handles line numbers, indentation, paired delimiters, undo and keyboard shortcuts. Run with Cmd/Ctrl + Enter. Use Stop to cancel. Drafts are stored per language in the current browser tab. Closing the tab can discard work.
+A monochrome practice editor with a 75/25 code and console split. CodeMirror handles line numbers, indentation, paired delimiters, undo and keyboard shortcuts. Run with Cmd/Ctrl + Enter. Use Stop to cancel. Drafts are stored per language in the current browser tab. Closing the tab can discard work.
 
 Enter values in **Input** before running, one value per line. **Output** shows the result or error. Each run starts a fresh worker in an opaque sandboxed frame. Runtimes are served with the app, and the editor never submits code to an execution API. Use a modern browser with WebAssembly. Avoid running untrusted resource-intensive code.
 

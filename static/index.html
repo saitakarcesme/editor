@@ -20,23 +20,22 @@
   <body>
     <canvas aria-hidden="true"></canvas>
     <main>
-      <header>
-        <h1>
-          <svg viewBox="0 0 24 24"><path d="m3 5 7 7-7 7m10 0h8" /></svg>Editor
-        </h1>
-        <a href="/projects">Projects ↗</a>
-        <label
-          ><select aria-label="Language">
-            <option>Python</option>
-            <option>JavaScript</option>
-            <option>TypeScript</option>
-            <option>Lua</option>
-            <option>SQL</option></select
-          ><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg
-        ></label>
-      </header>
       <section>
-        <nav><strong id="file"></strong></nav>
+        <nav>
+          <a href="/projects" aria-label="Projects" title="Projects"
+            >←<span> Projects</span></a
+          >
+          <label
+            ><select aria-label="Language">
+              <option>Python</option>
+              <option>JavaScript</option>
+              <option>TypeScript</option>
+              <option>Lua</option>
+              <option>SQL</option></select
+            ><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg
+          ></label>
+          <strong id="file"></strong>
+        </nav>
         <div id="code"></div>
         <footer>
           <span id="position"></span

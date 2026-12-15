@@ -45,6 +45,37 @@ SELECT n, n * n AS square FROM numbers;`,
     await page.locator(".cm-content").click();
     await page.keyboard.press("ControlOrMeta+a");
     await page.keyboard.insertText(code);
+    for (const width of [390, 720, 1140]) {
+      await page.setViewportSize({ width, height: 910 });
+      const layout = await page.evaluate(() => {
+        const panels = [...document.querySelectorAll("section")];
+        const [upper, lower] = panels.map(
+          (el) => el.getBoundingClientRect().height,
+        );
+        const sizes = [
+          ...document.querySelectorAll(".cm-line, .cm-line span, #io"),
+        ].map((el) => {
+          const style = getComputedStyle(el);
+          return [
+            style.fontSize,
+            style.fontWeight,
+            style.fontStyle,
+            style.fontFamily,
+          ].join("/");
+        });
+        return {
+          ratio: upper / lower,
+          widths: panels.map(
+            (el) => el.querySelector("nav").scrollWidth - el.clientWidth,
+          ),
+          fonts: [...new Set(sizes)],
+        };
+      });
+      assert.ok(Math.abs(layout.ratio - 3) < 0.02);
+      assert.ok(layout.widths.every((w) => w <= 1));
+      assert.equal(layout.fonts.length, 1);
+      assert.match(layout.fonts[0], /^16px\/400\/normal\//);
+    }
     await page.click("#input");
     await page.fill("#io", "8");
     await page.click("#run");
